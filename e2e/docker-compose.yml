@@ -1,0 +1,25 @@
+# A fake Telegram for the specs. The plugin reaches it under the real name,
+# api.telegram.org, on the stack's "external" network.
+services:
+  # Paca gives ENCRYPTION_KEY only to approved plugins; this one stores the bot
+  # token with it.
+  api:
+    environment:
+      PLUGINS_ENCRYPTION_KEY_ALLOWLIST: com.paca.telegram
+  telegram:
+    image: oven/bun:1-alpine
+    command: ["sh", "/app/start.sh"]
+    volumes:
+      - ${PLUGIN_E2E_DIR}:/app:ro
+      - ${E2E_CERT_DIR}:/certs:ro
+    ports:
+      # Where the specs talk to the bot and read what it sent.
+      - "127.0.0.1:9447:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO/dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks:
+      e2e-external:
+        aliases: [api.telegram.org]

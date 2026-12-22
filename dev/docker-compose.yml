@@ -1,0 +1,10 @@
+# Lets the Telegram plugin read ENCRYPTION_KEY in Paca's development stack, so
+# it can store the bot token encrypted. The key decrypts every secret in that
+# Paca. A value replaces the built-in list, so the official plugins are repeated.
+#
+# Use it as an extra file, from the Paca checkout:
+#   docker compose -f deploy/docker-compose.dev.yml -f <this file> up -d api
+services:
+  api:
+    environment:
+      PLUGINS_ENCRYPTION_KEY_ALLOWLIST: com.paca.github,com.paca.gitlab,com.paca.smtp,com.paca.webhook,com.paca.telegram

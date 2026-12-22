@@ -1,0 +1,90 @@
+{
+  "id": "com.paca.telegram",
+  "displayName": "Telegram Notifications",
+  "description": "Sends your Paca notifications — mentions, assignments, comments and status changes on your tasks — to your Telegram chat.",
+  "version": "0.1.0",
+  "minCoreVersion": "v0.19.1",
+  "permissions": ["db.read", "db.write", "events.subscribe"],
+  "backend": {
+    "allowedConfigKeys": ["ENCRYPTION_KEY", "PUBLIC_URL"],
+    "allowedOutboundDomains": ["api.telegram.org"],
+    "sensitiveFields": {
+      "telegram_bot": ["token_enc"],
+      "telegram_links": ["chat_id"],
+      "telegram_link_codes": ["code"]
+    },
+    "eventSubscriptions": [
+      "notification.assigned",
+      "notification.mentioned",
+      "notification.doc_mentioned",
+      "notification.task_description_mentioned",
+      "notification.question",
+      "notification.automation",
+      "task.comment.added",
+      "task.updated"
+    ],
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/admin/bot",
+        "middlewares": [
+          { "name": "authn" },
+          { "name": "requireFreshPassword" },
+          { "name": "requireActions", "scope": "global", "actions": ["settings:write"] }
+        ]
+      },
+      {
+        "method": "PATCH",
+        "path": "/admin/bot",
+        "middlewares": [
+          { "name": "authn" },
+          { "name": "requireFreshPassword" },
+          { "name": "requireActions", "scope": "global", "actions": ["settings:write"] }
+        ]
+      },
+      {
+        "method": "DELETE",
+        "path": "/admin/bot",
+        "middlewares": [
+          { "name": "authn" },
+          { "name": "requireFreshPassword" },
+          { "name": "requireActions", "scope": "global", "actions": ["settings:write"] }
+        ]
+      },
+      { "method": "GET", "path": "/me" },
+      { "method": "PATCH", "path": "/me" },
+      { "method": "DELETE", "path": "/me" },
+      { "method": "POST", "path": "/me/link" },
+      { "method": "POST", "path": "/me/link/check" },
+      { "method": "POST", "path": "/me/test" }
+    ]
+  },
+  "frontend": {
+    "remoteEntryUrl": "/plugins/com.paca.telegram/assets/remoteEntry.js",
+    "extensionPoints": [
+      {
+        "point": "admin.page",
+        "component": "AdminTelegramPage",
+        "label": "Telegram",
+        "order": 51
+      },
+      {
+        "point": "user.settings.tab",
+        "component": "TelegramSettingsTab",
+        "label": "Telegram Notifications",
+        "order": 11
+      }
+    ],
+    "navItems": [
+      {
+        "scope": "admin",
+        "slug": "telegram",
+        "label": "Telegram",
+        "icon": "Send",
+        "component": "AdminTelegramPage",
+        "order": 51,
+        "requiredPermission": "settings:write"
+      }
+    ]
+  }
+}
