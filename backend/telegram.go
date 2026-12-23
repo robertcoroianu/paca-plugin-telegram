@@ -76,12 +76,12 @@ func explain(err error) string {
 	if !errors.As(err, &refused) {
 		return "Paca could not reach Telegram."
 	}
-	switch {
-	case refused.Code == 401 || refused.Code == 404:
+	switch refused.Code {
+	case 401, 404:
 		return "Telegram rejected the bot's token. Ask your admin to update it."
-	case refused.Code == 403:
+	case 403:
 		return "Telegram refused the message. If you blocked the bot, unblock it to receive notifications again."
-	case refused.Code == 429:
+	case 429:
 		return "Telegram is limiting how many messages the bot can send. Some notifications were skipped."
 	default:
 		return "Telegram refused the message: " + refused.Description
